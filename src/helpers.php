@@ -904,6 +904,30 @@ if (! function_exists('has_erp_customer')) {
     }
 }
 
+if (! function_exists('credit_card_only_customer')) {
+    /**
+     * determine whether the current customer is allowed to pay on account or must pay by credit card
+     *
+     * for logged-in customers the admin-managed credit_card_only value on the
+     * customers table is the source of truth (the ERP flag is not reliable).
+     * for guests, fall back to the ERP flag when available.
+     */
+    function credit_card_only_customer(): bool
+    {
+        if (customer_check() && ($customer = customer())) {
+            return (bool) $customer->credit_card_only;
+        }
+
+        try {
+            return (\ErpApi::getCustomerDetail()->CreditCardOnly ?? null) === 'Y';
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return false;
+    }
+}
+
 if (! function_exists('customer_guard')) {
     /**
      * get current logged in contact customer model instance
