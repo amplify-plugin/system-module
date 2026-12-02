@@ -294,6 +294,8 @@ class FileManager
      */
     public function download($disk, $path): StreamedResponse
     {
+        $path = $this->requireLocation($path);
+
         // if file name not in ASCII format
         if (! preg_match('/^[\x20-\x7e]*$/', basename($path))) {
             $filename = Str::ascii(basename($path));
@@ -315,6 +317,8 @@ class FileManager
      */
     public function thumbnails($disk, $path): mixed
     {
+        $path = $this->requireLocation($path);
+
         $content = Storage::disk($disk)->get($path);
         $image = $this->createImageInstance($content);
 
@@ -344,6 +348,8 @@ class FileManager
      */
     public function preview($disk, $path): mixed
     {
+        $path = $this->requireLocation($path);
+
         $content = Storage::disk($disk)->get($path);
         $image = $this->createImageInstance($content);
 
@@ -381,6 +387,8 @@ class FileManager
      */
     public function url($disk, $path): array
     {
+        $path = $this->requireLocation($path);
+
         return [
             'result' => [
                 'status' => 'success',
@@ -499,6 +507,8 @@ class FileManager
      */
     public function streamFile($disk, $path): StreamedResponse
     {
+        $path = $this->requireLocation($path);
+
         // if file name not in ASCII format
         if (! preg_match('/^[\x20-\x7e]*$/', basename($path))) {
             $filename = Str::ascii(basename($path));
@@ -507,5 +517,18 @@ class FileManager
         }
 
         return Storage::disk($disk)->response($path, $filename, ['Accept-Ranges' => 'bytes']);
+    }
+
+    /**
+     * Flysystem requires a string location. Empty query values are converted
+     * to null before they reach these actions, which otherwise throws a TypeError.
+     */
+    protected function requireLocation($path): string
+    {
+        if (! is_string($path) || $path === '') {
+            abort(404);
+        }
+
+        return $path;
     }
 }
