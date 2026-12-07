@@ -31,7 +31,7 @@
         "amplify/order-rule": "*",
         "amplify/sayt": "*",
         "amplify/ticket": "*",
-        "amplify/utility": "*",
+        "amplify/utility": "dev-upgrade/laravel12",
         "backpack/ckeditor-field": "^1.0",
         "backpack/crud": "^7.0",
         "backpack/pro": "^3.0",
