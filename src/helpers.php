@@ -609,7 +609,7 @@ if (! function_exists('error_layout')) {
     function error_layout(): string
     {
         return (request()->is(config('backpack.base.route_prefix').'/*') || request()->is('sales/*'))
-                ? 'errors.layout'
+                ? backpack_view('errors.layout')
                 : theme_view('error');
     }
 }
