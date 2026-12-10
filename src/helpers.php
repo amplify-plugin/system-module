@@ -54,13 +54,6 @@ defined('PASSWORD_MIN_LEN') || define('PASSWORD_MIN_LEN', 6);
  |
  */
 
-if (! function_exists('external_asset')) {
-    function external_asset($url): string
-    {
-        return str_replace('http://', '//', $url);
-    }
-}
-
 if (! function_exists('array_unset_recursive')) {
     function array_unset_recursive(&$array, $remove)
     {
@@ -104,81 +97,6 @@ if (! function_exists('listOfCrudToHideBackToButton')) {
             'site pricings',
             'core configurations',
         ];
-    }
-}
-
-if (! function_exists('getColumnListing')) {
-    function getColumnListing($table, $withoutTimestamps = false, $except = [], $ignoreId = false): array
-    {
-        $columns = DB::select("DESCRIBE `{$table}`;");
-        $defaultExcepts = $withoutTimestamps
-                ? ['user_id', 'has_sku', 'is_new', 'is_updated', 'created_at', 'updated_at', 'deleted_at', '`values`']
-                : [];
-
-        $fields = [];
-        foreach ($columns as $column) {
-            $fields[] = [
-                'name' => $column->Field,
-                'type' => $column->Type,
-                'is_required' => strtolower($column->Null) == 'no' && $column->Default == null && ! ($column->Extra == 'auto_increment' && $ignoreId),
-            ];
-        }
-
-        $except = $except
-                ? array_unique(array_merge($defaultExcepts, $except))
-                : $defaultExcepts;
-
-        return collect($fields)
-            ->map(function ($field) use ($except) {
-                return in_array($field['name'], $except)
-                        ? false
-                        : $field;
-            })
-            ->reject(function ($rej) {
-                return $rej == false;
-            })
-            ->toArray();
-    }
-}
-
-if (! function_exists('getTotalPriceOfItem')) {
-    function getTotalPriceOfItem($price, $qty)
-    {
-        $price = preg_replace('/[,$]/', '', $price);
-
-        return $price * $qty;
-    }
-}
-
-if (! function_exists('getPriceOfItem')) {
-    function getPriceOfItem($price, $qty)
-    {
-        $price = preg_replace('/[,$]/', '', $price);
-
-        return $price * $qty;
-    }
-}
-
-if (! function_exists('getAllAttributes')) {
-    function getAllAttributes(): array
-    {
-        $attributes = Attribute::query()->get(['name']);
-
-        return collect($attributes)
-            ->map(function ($attribute) {
-                return $attribute->name;
-            })
-            ->toArray();
-    }
-}
-
-if (! function_exists('getModelNames')) {
-    function getModelNames($files = null)
-    {
-        $files = $files ?? app_path('Models').'/*.php';
-        $models = collect(glob($files))->map(fn ($file) => basename($file, '.php'))->toArray();
-
-        return array_combine($models, $models);
     }
 }
 
@@ -307,22 +225,21 @@ if (! function_exists('getDefaultDateTimeFormat')) {
 if (! function_exists('getDefault')) {
     function getDefault(string $case): ?string
     {
-        switch ($case) {
-            case 'DateTimeFormat':
-            case 'dateTimeFormat':
-            case 'date_time_format':
-                $response = getDefaultDateTimeFormat();
-                break;
-            default:
-                $response = null;
-                break;
-        }
-
-        return $response;
+        return match ($case) {
+            'DateTimeFormat', 'dateTimeFormat', 'date_time_format' => getDefaultDateTimeFormat(),
+            default => null,
+        };
     }
 }
 
 if (! function_exists('getFileData')) {
+    /**
+     * @param \Maatwebsite\Excel\Concerns\Import $toCollection
+     * @param string $filePath
+     * @param $readerType [Xlsx, Csv, Ods, Xls, Slk, Xml, Html, Mpdf, Tcped, Dompdf, Gnumeric]
+     * @param string $disc target read disk
+     * @return Collection
+     */
     function getFileData($toCollection, $filePath, $readerType, string $disc = 'local'): Collection
     {
         ini_set('memory_limit', '-1');
@@ -390,45 +307,6 @@ if (! function_exists('readFileFromLocal')) {
     }
 }
 
-if (! function_exists('getFileNameFromPath')) {
-    /**
-     * @return false|mixed|string
-     */
-    function getFileNameFromPath($filePath)
-    {
-        $fileName = explode('/', $filePath);
-
-        return end($fileName);
-    }
-}
-
-if (! function_exists('removeExtension')) {
-    function removeExtension(string $fileName): string
-    {
-        $fileName = explode('.', $fileName);
-
-        return $fileName[0];
-    }
-}
-
-if (! function_exists('getFileExtension')) {
-    function getFileExtension(string $fileName): string
-    {
-        $fileName = explode('.', $fileName);
-
-        return end($fileName);
-    }
-}
-
-if (! function_exists('getFileName')) {
-    function getFileName($filePath): string
-    {
-        $fileName = getFileNameFromPath($filePath);
-
-        return removeExtension($fileName);
-    }
-}
-
 if (! function_exists('removeFileNameFromPath')) {
     function removeFileNameFromPath($filePath): string
     {
@@ -449,21 +327,6 @@ if (! function_exists('repeatString')) {
         $string = Str::repeat($string, ceil($length / strlen($string)));
 
         return Str::substr($string, 0, $length);
-    }
-}
-
-// get files from Storage public disc directory with or without extension string
-if (! function_exists('getFilesFromStorage')) {
-    function getFilesFromStorage(string $directory, string $extension = ''): array
-    {
-        $files = Storage::disk('public')->files($directory);
-        if ($extension) {
-            $files = array_filter($files, function ($file) use ($extension) {
-                return Str::endsWith($file, $extension);
-            });
-        }
-
-        return $files;
     }
 }
 
@@ -599,21 +462,6 @@ if (! function_exists('getCategoryWithSubCategories')) {
     }
 }
 
-if (! function_exists('error_layout')) {
-    /**
-     * return the layout to extend on error display page
-     *
-     * @return string
-     * @throws Throwable
-     */
-    function error_layout(): string
-    {
-        return (request()->is(config('backpack.base.route_prefix').'/*') || request()->is('sales/*'))
-                ? backpack_view('errors.layout')
-                : theme_view('error');
-    }
-}
-
 if (! function_exists('returnProductSlug')) {
     function returnProductSlug($product): string
     {
@@ -707,53 +555,6 @@ if (! function_exists('frontendHomeURL')) {
     }
 }
 
-if (! function_exists('getProductsByIds')) {
-    function getProductsByIds($productIDs)
-    {
-        $EASPConnection = Sayt::getEASetup();
-        $config = eaShopConfig();
-        $searchString = $config->ProductDetailSearch->Fieldname.' = '.$productIDs;
-        $EASPresults = $EASPConnection->userSearch('', $searchString);
-
-        if ($EASPresults->getTotalItems() > 0) {
-            $products = $EASPresults->getProducts();
-
-            $products = collect($products->items)->map(function ($product) {
-                $product->isSkuProduct = isset($product->Sku_Id) ? true : false;
-                $product->seopath = '-'.trim(
-                    config('amplify.sayt.product_search_by_id_prefix')
-                ).'-=-'.$product->Product_Id;
-
-                return $product;
-            });
-
-            return $products;
-        }
-
-        return null;
-    }
-}
-
-if (! function_exists('getFormattedIdsForEasyAskProducts')) {
-    function getFormattedIdsForEasyAskProducts($products)
-    {
-        $ids = '';
-
-        $length = count($products);
-        foreach ($products as $key => $product) {
-            if ($length > 1) {
-                $ids .= $key == $length - 1 ?
-                        preg_replace('/\D+/', '', optional($product)->product_id)
-                        : preg_replace('/\D+/', '', optional($product)->product_id).' or ';
-            } else {
-                $ids = preg_replace('/\D+/', '', optional($product)->product_id);
-            }
-        }
-
-        return $ids;
-    }
-}
-
 if (! function_exists('getPaginationLengths')) {
     function getPaginationLengths(): array
     {
@@ -766,26 +567,6 @@ if (! function_exists('getPaginationLengths')) {
         return array_map(function ($item) {
             return (int) $item;
         }, $lengthOptions);
-    }
-}
-
-if (! function_exists('customerCartUrl')) {
-    function customerCartUrl(): string
-    {
-        // if found in cache return it
-        $cartSlug = Cache::get('customerCartUrl');
-        if (! empty($cartSlug)) {
-            return route('dynamic-page', $cartSlug);
-        }
-
-        $loginPage = Page::where('page_type', 'cart_page')->first();
-        if (! empty($loginPage)) {
-            Cache::add('customerCartUrl', $loginPage->slug, now()->addMonths(1));
-
-            return route('dynamic-page', $loginPage->slug);
-        } else {
-            return '#';
-        }
     }
 }
 
