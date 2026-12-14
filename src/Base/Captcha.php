@@ -11,7 +11,7 @@ use Illuminate\Session\Store as Session;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\HtmlString;
-use Intervention\Image\Image;
+use Intervention\Image\Interfaces\ImageInterface as Image;
 use Intervention\Image\ImageManager;
 
 /**
@@ -206,14 +206,13 @@ class Captcha
         $generator = $this->generate();
         $this->text = $generator['value'];
 
-        $this->canvas = $this->imageManager->canvas(
+        $this->canvas = $this->imageManager->createImage(
             $this->width,
-            $this->height,
-            $this->bgColor
-        );
+            $this->height
+        )->fill($this->bgColor);
 
         if ($this->bgImage) {
-            $this->image = $this->imageManager->make($this->background())->resize(
+            $this->image = $this->imageManager->decode($this->background())->resize(
                 $this->width,
                 $this->height
             );
@@ -242,11 +241,17 @@ class Captcha
 
         Cache::put($this->get_cache_key($generator['key']), $generator['value'], $this->expire);
 
+        $encoded = $this->image->encodeUsingMediaType('image/png');
+
         return $api ? [
             'sensitive' => $generator['sensitive'],
             'key' => $generator['key'],
-            'img' => $this->image->encode('data-url')->encoded,
-        ] : $this->image->response('png', $this->quality);
+            'img' => $encoded->toDataUri()->toString(),
+        ] : response()->make(
+            (string) $encoded,
+            200,
+            ['Content-Type' => 'image/png', 'Content-Disposition' => 'inline; filename="captcha.png"']
+        );
     }
 
     /**
@@ -319,11 +324,10 @@ class Captcha
             $marginLeft = $this->textLeftPadding + ($key * ($this->image->width() - $this->textLeftPadding) / $this->length);
 
             $this->image->text($char, $marginLeft, $marginTop, function ($font) {
-                $font->file($this->font());
+                $font->filename($this->font());
                 $font->size($this->fontSize());
                 // $font->color($this->fontColor());
-                $font->align('left');
-                $font->valign('top');
+                $font->align('left', 'top');
                 $font->angle($this->angle());
             });
         }

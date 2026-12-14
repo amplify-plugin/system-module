@@ -6,11 +6,16 @@ use Amplify\System\Base\Captcha;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Intervention\Image\ImageManager;
 
 class ValidationServiceProvider extends ServiceProvider
 {
     public function register()
     {
+        $this->app->singleton(ImageManager::class, function () {
+            return ImageManager::usingDriver(\Intervention\Image\Drivers\Gd\Driver::class);
+        });
+
         $this->app->bind('captcha', function ($app) {
             return new Captcha(
                 $app['Illuminate\Filesystem\Filesystem'],
