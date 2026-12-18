@@ -7,8 +7,7 @@ use Maatwebsite\Excel\Concerns\ToCollection;
 
 class ImportJobImport implements ToCollection
 {
-    public function collection(Collection $collection): Collection
+    public function collection(Collection $collection): void
     {
-        return $collection;
     }
 }
