@@ -41,6 +41,7 @@
         "consoletvs/charts": "^8.0",
         "cviebrock/eloquent-sluggable": "^13.0",
         "intervention/image": "^4.4",
+        "intervention/image-laravel": "*",
         "laraflow/form": "^0.2.0",
         "laravel/framework": "^13.45",
         "league/flysystem": "^3.36",
