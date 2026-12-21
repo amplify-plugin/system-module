@@ -27,7 +27,7 @@
         "amplify/frontend": "1.8.4",
         "amplify/message": "1.0.0",
         "amplify/order-rule": "1.0.1",
-        "amplify/sayt": "1.6.3",
+        "amplify/sayt": "dev-hotfix/ea-customer-params",
         "amplify/ticket": "1.0.2",
         "amplify/utility": "1.0.6",
         "amplify/wishlist": "dev-main#dadde812ad97249b1d3f38a35172f5276b0ceafb",
