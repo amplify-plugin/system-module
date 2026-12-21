@@ -12,7 +12,7 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use Image;
+use Intervention\Image\Laravel\Facades\Image;
 use League\Flysystem\FilesystemException;
 use Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -320,18 +320,10 @@ class FileManager
         $path = $this->requireLocation($path);
 
         $content = Storage::disk($disk)->get($path);
-        $image = $this->createImageInstance($content);
-
-        if (method_exists($image, 'coverDown')) {
-            $image = $image->coverDown(80, 80);
-        } else {
-            $image = $image->fit(80, 80, function ($constraint) {
-                $constraint->upsize();
-            });
-        }
+        $image = $this->createImageInstance($content)->coverDown(80, 80);
 
         return response()->make(
-            $image->encode(),
+            $image->encode()->toString(),
             200,
             ['Content-Type' => Storage::disk($disk)->mimeType($path)]
         );
@@ -351,30 +343,23 @@ class FileManager
         $path = $this->requireLocation($path);
 
         $content = Storage::disk($disk)->get($path);
-        $image = $this->createImageInstance($content);
 
         return response()->make(
-            $image->encode(),
+            $this->createImageInstance($content)->encode()->toString(),
             200,
             ['Content-Type' => Storage::disk($disk)->mimeType($path)]
         );
     }
 
     /**
-     * Create an Intervention Image instance compatible with v2/v3 APIs.
+     * Create an Intervention Image v4 instance.
      *
      * @param string $content
-     * @return mixed
+     * @return \Intervention\Image\Interfaces\ImageInterface
      */
     protected function createImageInstance(string $content): mixed
     {
-        $manager = Image::getFacadeRoot();
-
-        if ($manager && method_exists($manager, 'read')) {
-            return Image::read($content);
-        }
-
-        return Image::make($content);
+        return Image::getFacadeRoot()->decodeBinary($content);
     }
 
     /**

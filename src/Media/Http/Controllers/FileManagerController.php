@@ -25,6 +25,7 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
@@ -46,6 +47,24 @@ class FileManagerController extends Controller
     public function __construct(FileManager $fm)
     {
         $this->fm = $fm;
+    }
+
+    public function index()
+    {
+        return view('file-manager::filemanager')->with([
+            'title' => 'File Manager',
+            'breadcrumbs' => [
+                trans('backpack::crud.admin') => backpack_url('dashboard'),
+                trans('File Manager') => false,
+            ]
+        ]);
+    }
+
+    public function popup($input_id, Request $request)
+    {
+        $is_multiple = $request->filled('multiple') ? 1 : 0;
+
+        return view('file-manager::popup', ['inputId' => $input_id, 'isMultiple' => $is_multiple]);
     }
 
     /**
