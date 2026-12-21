@@ -24,7 +24,7 @@ Route::group([
     Route::get('/', 'index')
         ->name('fm.index');
 
-    Route::get('/popup/{input_id}', 'popup')
+    Route::get('/popup/{input_id?}', 'popup')
         ->name('fm.popup');
 
         Route::get('initialize', 'initialize')
