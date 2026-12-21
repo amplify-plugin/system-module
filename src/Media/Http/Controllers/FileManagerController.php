@@ -42,7 +42,7 @@ class FileManagerController extends Controller
     /**
      * FileManagerController constructor.
      *
-     * @param  FileManager  $fm
+     * @param FileManager $fm
      */
     public function __construct(FileManager $fm)
     {
@@ -64,7 +64,14 @@ class FileManagerController extends Controller
     {
         $is_multiple = $request->filled('multiple') ? 1 : 0;
 
-        return view('file-manager::popup', ['inputId' => $input_id, 'isMultiple' => $is_multiple]);
+        return view('file-manager::popup', [
+            'inputId' => $input_id,
+            'isMultiple' => $is_multiple,
+            'options' => [
+                'windowsConfig' => config('file-manager.windows_config'),
+                'baseUrl' => route('fm.index'),
+            ]
+        ]);
     }
 
     /**
@@ -84,7 +91,7 @@ class FileManagerController extends Controller
     /**
      * Get files and directories for the selected path and disk
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      * @throws FilesystemException
@@ -102,7 +109,7 @@ class FileManagerController extends Controller
     /**
      * Directory tree
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      * @throws FilesystemException
@@ -120,7 +127,7 @@ class FileManagerController extends Controller
     /**
      * Check the selected disk
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -139,7 +146,7 @@ class FileManagerController extends Controller
     /**
      * Upload files
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -158,7 +165,7 @@ class FileManagerController extends Controller
         if ($status === "success")
             event(new FilesUploaded($request));
         else
-            event(new FilesUploadFailed($request,$uploadResponse['result']['message']));
+            event(new FilesUploadFailed($request, $uploadResponse['result']['message']));
 
 
         return response()->json($uploadResponse);
@@ -167,7 +174,7 @@ class FileManagerController extends Controller
     /**
      * Delete files and folders
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -186,7 +193,7 @@ class FileManagerController extends Controller
     /**
      * Copy / Cut files and folders
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -206,7 +213,7 @@ class FileManagerController extends Controller
     /**
      * Rename
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -226,7 +233,7 @@ class FileManagerController extends Controller
     /**
      * Download file
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return StreamedResponse
      */
@@ -243,7 +250,7 @@ class FileManagerController extends Controller
     /**
      * Create thumbnails
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return Response|mixed
      * @throws BindingResolutionException
@@ -259,7 +266,7 @@ class FileManagerController extends Controller
     /**
      * Image preview
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return mixed
      * @throws FileNotFoundException
@@ -275,7 +282,7 @@ class FileManagerController extends Controller
     /**
      * File url
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -292,7 +299,7 @@ class FileManagerController extends Controller
     /**
      * Create new directory
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -316,7 +323,7 @@ class FileManagerController extends Controller
     /**
      * Create new file
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -340,7 +347,7 @@ class FileManagerController extends Controller
     /**
      * Update file
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return JsonResponse
      */
@@ -360,7 +367,7 @@ class FileManagerController extends Controller
     /**
      * Stream file
      *
-     * @param  RequestValidator  $request
+     * @param RequestValidator $request
      *
      * @return mixed
      */
@@ -375,8 +382,8 @@ class FileManagerController extends Controller
     /**
      * Create zip archive
      *
-     * @param  RequestValidator  $request
-     * @param  Zip  $zip
+     * @param RequestValidator $request
+     * @param Zip $zip
      *
      * @return array
      */
@@ -390,8 +397,8 @@ class FileManagerController extends Controller
     /**
      * Extract zip archive
      *
-     * @param  RequestValidator  $request
-     * @param  Zip  $zip
+     * @param RequestValidator $request
+     * @param Zip $zip
      *
      * @return array
      */

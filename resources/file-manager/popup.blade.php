@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="app" class="w-100 h-100">
-    <file-manager-popup input_id="{{ $inputId }}"/>
+    <file-manager-popup input_id="{{ $inputId }}" :is_multiple="{{ $isMultiple }}" :options='@json($options)'/>
 </div>
 <script src="{{mix("js/backend.js", "vendor/backend")}}"></script>
 </body>
