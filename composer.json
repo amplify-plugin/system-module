@@ -37,8 +37,6 @@
         "backpack/pro": "^3.0",
         "backpack/theme-coreuiv2": "dev-main",
         "backpack/tinymce-field": "*",
-        "barryvdh/laravel-dompdf": "~3.0",
-        "carlos-meneses/laravel-mpdf": "^2.1.13",
         "composer/semver": "^3.6",
         "consoletvs/charts": "^8.0",
         "cviebrock/eloquent-sluggable": "^13.0",
